@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Networks Lab — Complete Program Codebook</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#142033;--muted:#5e6b80;--line:#dce4ef;--accent:#1d5fc4;--code:#111827;--codeink:#e5edf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#102d55,#1c5a9f);color:white;padding:34px 22px 28px}
+.header-inner,main{max-width:1100px;margin:auto}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.15;margin:0 0 9px}
+.subtitle{color:#d7e5f7;margin:0}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 14px}
+#search{flex:1;min-width:220px;padding:13px 15px;border:1px solid #cbd6e5;border-radius:10px;font:inherit;background:white;color:var(--ink)}
+.toolbar button{border:0;border-radius:10px;padding:12px 15px;background:#e8f0fc;color:#143d75;font-weight:650;cursor:pointer}
+main{padding:22px 18px 60px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+nav a{text-decoration:none;color:#164b91;background:#e5eefb;border:1px solid #cbdcf4;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:650}
+.program{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 4px 16px rgba(24,49,83,.045);scroll-margin-top:16px}
+.program-top{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.number{font-size:12px;letter-spacing:.06em;font-weight:800;color:var(--accent)}
+.files{font-size:12px;color:var(--muted);background:#f1f5fa;border-radius:7px;padding:5px 8px}
+h2{font-size:19px;line-height:1.4;margin:11px 0 9px}
+.note{margin:0 0 13px;color:#865b16;background:#fff8e8;border-left:3px solid #e6b64e;padding:9px 11px;border-radius:6px;font-size:13px}
+.code-card{border:1px solid #26364f;border-radius:11px;overflow:hidden;margin-top:14px;background:var(--code)}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#1c293d;color:#dbe7f6}
+.filename{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.copy{border:1px solid #64748b;border-radius:7px;padding:6px 10px;background:#334155;color:white;font-weight:650;cursor:pointer}
+pre{margin:0;padding:15px;overflow:auto;max-height:650px;color:var(--codeink);font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}
+code{font:inherit}
+footer{max-width:1100px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:13px}
+.empty{display:none;padding:20px;background:#fff;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+@media(max-width:600px){.program{padding:15px}pre{font-size:12px}}
+@media print{header{background:#fff;color:#000;padding:10px 0}.subtitle{color:#333}.toolbar,nav,.copy{display:none}body{background:white}main{padding:0}.program{break-inside:avoid;box-shadow:none;border:1px solid #bbb}.code-card{break-inside:avoid}pre{max-height:none;white-space:pre-wrap;overflow:visible}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+<h1>Computer Networks Laboratory — Codebook</h1>
+<p class="subtitle">BCS502 · Program questions, filenames, and complete code in one searchable page</p>
+</div></header>
+<main>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search program number, question, filename, or topic…" aria-label="Search programs">
+<button type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+<nav aria-label="Program navigation"><a href="#p1a">PROGRAM 1 — VERSION A</a>
+<a href="#p1b">PROGRAM 1 — VERSION B</a>
+<a href="#p2">PROGRAM 2</a>
+<a href="#p4">PROGRAM 4</a>
+<a href="#p5">PROGRAM 5</a>
+<a href="#p6">PROGRAM 6</a>
+<a href="#p7">PROGRAM 7 (NUMBER INFERRED)</a>
+<a href="#p8">PROGRAM 8</a>
+<a href="#p9">PROGRAM 9</a>
+<a href="#p10">PROGRAM 10</a></nav>
+<div id="empty" class="empty">No matching program found. Try another keyword.</div>
+<section class="program" id="p1a" data-search="program 1 — version a implement a three-node point-to-point network with duplex links between them. set the queue size, vary the bandwidth, and find the number of packets dropped. ns-2 / tcl script (the pdf does not specify a filename; suggested: program1_versiona.tcl)">
+      <div class="program-top"><span class="number">PROGRAM 1 — VERSION A</span><span class="files">NS-2 / Tcl script (the PDF does not specify a filename; suggested: Program1_VersionA.tcl)</span></div>
+      <h2>Implement a three-node point-to-point network with duplex links between them. Set the queue size, vary the bandwidth, and find the number of packets dropped.</h2>
+      <p class="note">This is the UDP/CBR version from PDF pages 16–18.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">Program1_VersionA.tcl</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code># -------------------------------------------------
+# Create a simulator instance
+# -------------------------------------------------
+set ns [new Simulator]
+
+# -------------------------------------------------
+# Open a file for writing trace
+# -------------------------------------------------
+set tracefile [open out.tr w]
+$ns trace-all $tracefile
+
+# -------------------------------------------------
+# Create three nodes
+# -------------------------------------------------
+set n0 [$ns node]
+set n1 [$ns node]
+set n2 [$ns node]
+
+# -------------------------------------------------
+# Function to create duplex link
+# Parameters:
+# ns       - Simulator
+# node1 - First node
+# node2 - Second node
+# bandwidth - Link bandwidth
+# -------------------------------------------------
+proc create_link {ns node1 node2 bandwidth} {
+   $ns duplex-link $node1 $node2 $bandwidth 10ms DropTail
+   $ns queue-limit $node1 $node2 10
+}
+
+# -------------------------------------------------
+# Set bandwidth
+# Change this value for different experiments:
+# 0.5Mb, 1Mb, 5Mb
+# -------------------------------------------------
+set bw &quot;1Mb&quot;
+
+# -------------------------------------------------
+# Create links
+# -------------------------------------------------
+create_link $ns $n0 $n1 $bw
+create_link $ns $n1 $n2 $bw
+
+# -------------------------------------------------
+# Create UDP agent and attach it to n0
+# -------------------------------------------------
+set udp [new Agent/UDP]
+$ns attach-agent $n0 $udp
+
+# -------------------------------------------------
+# Create Null agent and attach it to n2
+# -------------------------------------------------
+set null [new Agent/Null]
+$ns attach-agent $n2 $null
+
+# -------------------------------------------------
+# Connect UDP source to Null sink
+# -------------------------------------------------
+$ns connect $udp $null
+
+# -------------------------------------------------
+# Create CBR traffic generator
+# -------------------------------------------------
+set cbr [new Application/Traffic/CBR]
+
+# Packet size = 500 bytes
+$cbr set packetSize_ 500
+
+# Packet generation interval = 0.005 seconds
+# 1 / 0.005 = 200 packets/second
+$cbr set interval_ 0.005
+
+# Attach CBR traffic to UDP agent
+$cbr attach-agent $udp
+
+# -------------------------------------------------
+# Start and stop traffic
+# -------------------------------------------------
+$ns at 0.1 &quot;$cbr start&quot;
+$ns at 4.9 &quot;$cbr stop&quot;
+
+# -------------------------------------------------
+# Stop simulation after 5 seconds
+# -------------------------------------------------
+$ns at 5.0 &quot;finish&quot;
+
+# -------------------------------------------------
+# Finish procedure
+# -------------------------------------------------
+proc finish {} {
+   global ns tracefile
+
+    # Flush trace information
+    $ns flush-trace
+
+    # Close trace file
+    close $tracefile
+
+    # Count dropped packets
+    set dropCount [exec grep &quot;d&quot; out.tr | wc -l]
+
+    # Display number of dropped packets
+    puts &quot;Packets Dropped: $dropCount&quot;
+
+    exit 0
+}
+
+# -------------------------------------------------
+# Run simulation
+# -------------------------------------------------
+$ns run</code></pre>
+        </div>
+    </section><section class="program" id="p1b" data-search="program 1 — version b implement three nodes point-to-point network with duplex links between them. set the queue size, vary the bandwidth, and find the number of packets dropped. ns-2 / tcl script (source does not specify a script filename; trace files: prog1.tr and prog1.nam)">
+      <div class="program-top"><span class="number">PROGRAM 1 — VERSION B</span><span class="files">NS-2 / Tcl script (source does not specify a script filename; trace files: prog1.tr and prog1.nam)</span></div>
+      <h2>Implement three nodes point-to-point network with duplex links between them. Set the queue size, vary the bandwidth, and find the number of packets dropped.</h2>
+      <p class="note">This is the TCP/CBR version transcribed from the additional lab-record pages (PDF page 19). The source comment “#Set the colo$ns color 1 blue” is retained as printed.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">Program1_VersionB.tcl</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>#Create Simulator
+set ns [new Simulator]
+#Open Trace file and NAM file
+set ntrace [open prog1.tr w]
+$ns trace-all $ntrace
+set namfile [open prog1.nam w]
+$ns namtrace-all $namfile
+#Finish Procedure
+proc Finish {} {
+global ns ntrace namfile
+#Dump all the trace data and close the files
+$ns flush-trace
+close $ntrace
+close $namfile
+#Execute the nam animation file
+exec nam prog1.nam &amp;
+#Show the number of packets dropped
+exec echo &quot;The number of packet drops is &quot; &amp;
+exec grep -c &quot;^d&quot; prog1.tr &amp;
+exit 0
+}
+#Create 3 nodes
+set n0 [$ns node]
+set n1 [$ns node]
+set n2 [$ns node]
+#Label the nodes
+$n0 label &quot;TCP Source&quot;
+$n2 label &quot;Sink&quot;
+#Set the colo$ns color 1 blue
+#Create Links between nodes
+#You need to modify the bandwidth to observe the variation in packet drop
+$ns duplex-link $n0 $n1 500Mb 10ms DropTail
+$ns duplex-link $n1 $n2 100Mb 10ms DropTail
+#Make the Link Orientation
+$ns duplex-link-op $n0 $n1 orient right
+$ns duplex-link-op $n1 $n2 orient right
+#Set Queue Size
+#You can modify the queue length as well to observe the variation in packet drop
+$ns queue-limit $n0 $n1 10
+$ns queue-limit $n1 $n2 5
+#Set up a Transport layer connection.
+set tcp0 [new Agent/TCP]
+$ns attach-agent $n0 $tcp0
+set sink0 [new Agent/TCPSink]
+$ns attach-agent $n2 $sink0
+$ns connect $tcp0 $sink0
+#Set up an Application layer Traffic
+set cbr0 [new Application/Traffic/CBR]
+$cbr0 set type_ CBR
+$cbr0 set packetSize_ 100
+$cbr0 set rate_ 1Mb
+$cbr0 set random_ false
+$cbr0 attach-agent $tcp0
+$tcp0 set class_ 1
+#Schedule Events
+$ns at 0.0 &quot;$cbr0 start&quot;
+$ns at 5.0 &quot;Finish&quot;
+#Run the Simulation
+$ns run</code></pre>
+        </div>
+    </section><section class="program" id="p2" data-search="program 2 transmit ping messages / trace route over a six-node network and observe dropped ping packets. ns-2 / tcl script (trace files: lab11.tr and lab11.nam; suggested script name: program2_ping.tcl)">
+      <div class="program-top"><span class="number">PROGRAM 2</span><span class="files">NS-2 / Tcl script (trace files: lab11.tr and lab11.nam; suggested script name: Program2_Ping.tcl)</span></div>
+      <h2>Transmit ping messages / trace route over a six-node network and observe dropped ping packets.</h2>
+      <p class="note">The question wording is summarized from the Program 2 heading and code. The script below combines both continuation pages. A few statements appear irregular in the original PDF; they are deliberately left unchanged.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">Program2_Ping.tcl</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>set ns [new Simulator]
+#Use colors to differentiate the traffic
+$ns color 1 Blue
+$ns color 2 Red
+#Open trace and NAM trace file
+set ntrace [open lab11.tr w]
+$ns trace-all $ntrace
+set namfile [open lab11.nam w]
+$ns namtrace-all $namfile
+#Finish Procedure
+proc Finish {} {
+global ns ntrace namfile
+#Dump all trace data and close the file
+$ns flush-trace
+close $ntrace
+close $namfile
+#Execute the nam animation file
+exec nam lab11.nam &amp;
+#Find the number of ping packets dropped
+puts &quot;The number of ping packets dropped are &quot;
+exec grep &quot;^d&quot; lab11.tr | cut -d &quot; &quot; -f 5 | grep -c &quot;ping&quot; &amp;
+exit 0
+}
+#Create six nodes
+for {set i 0} {$i &lt; 6} {incr i} {
+set n($i) [$ns node]
+}
+#Connect the nodes
+for {set j 0} {$j &lt; 5} {incr j} {
+$ns duplex-link $n($j) $n([expr ($j+1)]) 0.1Mb 10ms DropTail
+}
+#Define the recv function for the class &#x27;Agent/Ping&#x27;
+Agent/Ping instproc recv {from rtt} {
+$self instvar node_
+puts &quot;node [$node_ id] received ping answer from $from with round trip time $rtt ms&quot;
+}
+#Create two ping agents and attach them to n(0) and n(5) set
+p0 [new Agent/Ping]
+$p0 set class_ 1
+$ns attach-agent $n(0) $p0 set
+p1 [new Agent/Ping]
+$p1 set class_ 1
+$ns attach-agent $n(5) $p1
+$ns connect $p0 $p1
+#Set queue size and monitor the queue
+#Queue size is set to 2 to observe the drop in ping packets
+$ns queue-limit $n(2) $n(3) 2
+$ns duplex-link-op $n(2) $n(3) queuePos 0.5 #Create
+Congestion
+#Generate a Huge CBR traffic between n(2) and n(4) set
+tcp0 [new Agent/TCP]
+$tcp0 set class_ 2
+$ns attach-agent $n(2) $tcp0
+set sink0 [new Agent/TCPSink]
+$ns attach-agent $n(4) $sink0
+$ns connect $tcp0 $sink0 #Apply
+CBR traffic over TCP
+set cbr0 [new Application/Traffic/CBR]
+$cbr0 set packetSize_ 500
+$cbr0 set rate_ 1Mb
+$cbr0 attach-agent $tcp0 #Schedule
+events
+$ns at 0.2 &quot;$p0 send&quot;
+$ns at 0.4 &quot;$p1 send&quot;
+$ns at 0.4 &quot;$cbr0 start&quot;
+$ns at 0.8 &quot;$p0 send&quot;
+$ns at 1.0 &quot;$p1 send&quot;
+$ns at 1.2 &quot;$cbr0 stop&quot;
+$ns at 1.4 &quot;$p0 send&quot;
+$ns at 1.6 &quot;$p1 send&quot;
+$ns at 1.8 &quot;Finish&quot;
+#Run the Simulation
+$ns run</code></pre>
+        </div>
+    </section><section class="program" id="p4" data-search="program 4 develop a program for error detecting code using crc-ccitt (16-bits). crc_ccitt.java">
+      <div class="program-top"><span class="number">PROGRAM 4</span><span class="files">CRC_CCITT.java</span></div>
+      <h2>Develop a program for error detecting code using CRC-CCITT (16-bits).</h2>
+      <p class="note">The code has been transcribed from the page image because some characters were garbled in the PDF text extraction.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">CRC_CCITT.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.util.Scanner;
+public class CRC_CCITT {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    System.out.print(&quot;Enter message: &quot;);
+    String msg = sc.nextLine();
+    sc.close();
+
+    int crc = computeCRC(msg.getBytes());
+    System.out.printf(&quot;CRC-CCITT (16-bit) = 0x%04X\n&quot;, crc);
+  }
+
+  // Function to compute CRC-CCITT (poly = 0x1021, init = 0xFFFF)
+  static int computeCRC(byte[] data) {
+    int poly = 0x1021; // x^16 + x^12 + x^5 + 1
+    int crc = 0xFFFF; // initial value
+
+    for (byte b : data) {
+      crc ^= (b &amp; 0xFF) &lt;&lt; 8; // bring byte into MSB
+      for (int i = 0; i &lt; 8; i++) {
+        if ((crc &amp; 0x8000) != 0) {
+          crc = (crc &lt;&lt; 1) ^ poly;
+        } else {
+          crc &lt;&lt;= 1;
+        }
+        crc &amp;= 0xFFFF; // keep 16 bits
+      }
+    }
+    return crc;
+  }
+}</code></pre>
+        </div>
+    </section><section class="program" id="p5" data-search="program 5 develop a program to implement a sliding window protocol in the data link layer. slidingwindowprotocol.java">
+      <div class="program-top"><span class="number">PROGRAM 5</span><span class="files">SlidingWindowProtocol.java</span></div>
+      <h2>Develop a program to implement a sliding window protocol in the data link layer.</h2>
+      <p class="note">Code transcribed from the uploaded PDF.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">SlidingWindowProtocol.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.util.Scanner;
+
+public class SlidingWindowProtocol {
+  public static void main(String[] args) {
+     Scanner sc = new Scanner(System.in);
+     // Sender window size
+     System.out.print(&quot;Enter window size: &quot;);
+     int windowSize = sc.nextInt();
+     // Number of frames to be sent
+     System.out.print(&quot;Enter number of frames to send: &quot;);
+     int totalFrames = sc.nextInt();
+     int sent = 0; // count of sent frames
+     while (sent &lt; totalFrames) {
+        // Send frames within the window
+        System.out.println(&quot;\n--- Sending Window ---&quot;);
+        for (int i = 0; i &lt; windowSize &amp;&amp; sent + i &lt; totalFrames; i++) {
+           System.out.println(&quot;Frame &quot; + (sent + i) + &quot; sent.&quot;);
+        }
+        // Simulate ACK reception
+        System.out.print(&quot;Enter last Acknowledgement received (frame number): &quot;);
+        int ack = sc.nextInt();
+        if (ack &gt;= sent &amp;&amp; ack &lt; totalFrames) {
+           // Slide the window
+           sent = ack + 1;
+           System.out.println(&quot;Sliding window... Next frame to send: &quot; + sent);
+        } else {
+           // If invalid ack, assume timeout and resend
+           System.out.println(&quot;Invalid ACK! Resending window from Frame &quot; + sent);
+        }
+     }
+     System.out.println(&quot;\nAll frames successfully sent and acknowledged!&quot;);
+     sc.close();
+  }
+}</code></pre>
+        </div>
+    </section><section class="program" id="p6" data-search="program 6 develop a program to find the shortest path between vertices using the bellman-ford and path vector routing algorithm. shortestpathrouting.java">
+      <div class="program-top"><span class="number">PROGRAM 6</span><span class="files">ShortestPathRouting.java</span></div>
+      <h2>Develop a program to find the shortest path between vertices using the Bellman-Ford and path vector routing algorithm.</h2>
+      <p class="note">Code transcribed from the uploaded PDF.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">ShortestPathRouting.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.util.*;
+
+class Edge {
+   int u, v, w;
+   Edge(int u, int v, int w) { this.u = u; this.v = v; this.w = w; }
+}
+
+public class ShortestPathRouting {
+  static void bellmanFord(List&lt;Edge&gt; edges, int V, int src) {
+     int[] dist = new int[V];
+     int[] parent = new int[V];
+     Arrays.fill(dist, 9999);
+     Arrays.fill(parent, -1);
+     dist[src] = 0;
+     for (int i = 0; i &lt; V - 1; i++) {
+        for (Edge e : edges) {
+           if (dist[e.u] + e.w &lt; dist[e.v]) {
+              dist[e.v] = dist[e.u] + e.w;
+              parent[e.v] = e.u;
+           }
+        }
+     }
+
+      System.out.println(&quot;\nBellman-Ford shortest paths from &quot; + src + &quot;:&quot;);
+      for (int i = 0; i &lt; V; i++) {
+         System.out.print(&quot;To &quot; + i + &quot; = &quot; + dist[i] + &quot; Path: &quot;);
+         printPath(i, parent);
+         System.out.println();
+      }
+  }
+
+  static void printPath(int v, int[] parent) {
+     if (v == -1) return;
+     printPath(parent[v], parent);
+     System.out.print(v + &quot; &quot;);
+  }
+
+  static void pathVector(int[][] graph, int V) {
+     int[][] dist = new int[V][V], next = new int[V][V];
+     for (int i = 0; i &lt; V; i++)
+        for (int j = 0; j &lt; V; j++) {
+           dist[i][j] = graph[i][j];
+           next[i][j] = (graph[i][j] &lt; 9999 &amp;&amp; i != j) ? j : -1;
+        }
+
+     // Relax like Distance Vector
+     for (int k = 0; k &lt; V - 1; k++)
+        for (int i = 0; i &lt; V; i++)
+           for (int j = 0; j &lt; V; j++)
+              for (int m = 0; m &lt; V; m++)
+                 if (dist[i][m] + dist[m][j] &lt; dist[i][j]) {
+                    dist[i][j] = dist[i][m] + dist[m][j];
+                    next[i][j] = next[i][m];
+                 }
+
+     System.out.println(&quot;\nPath Vector Routing Tables:&quot;);
+     for (int i = 0; i &lt; V; i++) {
+        System.out.println(&quot;Router &quot; + i + &quot;:&quot;);
+        for (int j = 0; j &lt; V; j++) {
+           if (i != j)
+              System.out.println(&quot;To &quot; + j + &quot; via &quot; + next[i][j] + &quot; Cost=&quot; + dist[i][j]);
+        }
+        System.out.println();
+     }
+  }
+
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    int INF = 9999;
+
+    System.out.print(&quot;Enter vertices and edges: &quot;);
+    int V = sc.nextInt(), E = sc.nextInt();
+
+    List&lt;Edge&gt; edges = new ArrayList&lt;&gt;();
+    int[][] graph = new int[V][V];
+    for (int i = 0; i &lt; V; i++) Arrays.fill(graph[i], INF);
+    for (int i = 0; i &lt; V; i++) graph[i][i] = 0;
+
+    System.out.println(&quot;Enter edges (u v w):&quot;);
+    for (int i = 0; i &lt; E; i++) {
+       int u = sc.nextInt(), v = sc.nextInt(), w = sc.nextInt();
+       edges.add(new Edge(u, v, w));
+       graph[u][v] = graph[v][u] = w;
+    }
+
+    System.out.print(&quot;Enter source for Bellman-Ford: &quot;);
+    int src = sc.nextInt();
+
+    bellmanFord(edges, V, src);
+    pathVector(graph, V);
+  }
+}</code></pre>
+        </div>
+    </section><section class="program" id="p7" data-search="program 7 (number inferred) using tcp/ip sockets, write a client–server program to make the client send the file name and to make the server send back the contents of the requested file if present. fileserver.java and fileclient.java">
+      <div class="program-top"><span class="number">PROGRAM 7 (NUMBER INFERRED)</span><span class="files">FileServer.java and FileClient.java</span></div>
+      <h2>Using TCP/IP sockets, write a client–server program to make the client send the file name and to make the server send back the contents of the requested file if present.</h2>
+      <p class="note">The question appears between Programs 6 and 8 in the PDF, but the page does not print a program number. Program 7 is inferred from that sequence.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">FileServer.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.io.*;
+import java.net.*;
+
+public class FileServer {
+  public static void main(String[] args) throws IOException {
+     ServerSocket ss = new ServerSocket(5000);
+     System.out.println(&quot;Server started. Waiting for client...&quot;);
+     Socket s = ss.accept();
+     System.out.println(&quot;Client connected.&quot;);
+
+     BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+     PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+
+     String fileName = in.readLine(); // receive file name from client
+     File file = new File(fileName);
+
+     if (file.exists()) {
+        BufferedReader fileReader = new BufferedReader(new FileReader(file));
+        String line;
+        while ((line = fileReader.readLine()) != null) {
+            out.println(line);
+        }
+        fileReader.close();
+        out.println(&quot;EOF&quot;); // end of file marker
+     } else {
+        out.println(&quot;File not found.&quot;);
+     }
+
+     s.close();
+     ss.close();
+  }
+}</code></pre>
+        </div><div class="code-card">
+          <div class="code-head"><span class="filename">FileClient.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.io.*;
+import java.net.*;
+
+public class FileClient {
+  public static void main(String[] args) throws IOException {
+     Socket s = new Socket(&quot;localhost&quot;, 5000);
+     BufferedReader userInput = new BufferedReader(new InputStreamReader(System.in));
+     BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+     PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+
+     System.out.print(&quot;Enter file name to request: &quot;);
+     String fileName = userInput.readLine();
+     out.println(fileName); // send file name to server
+
+     String response;
+     System.out.println(&quot;\n--- File Content ---&quot;);
+     while (!(response = in.readLine()).equals(&quot;EOF&quot;)) {
+       System.out.println(response);
+     }
+
+     s.close();
+  }
+}</code></pre>
+        </div>
+    </section><section class="program" id="p8" data-search="program 8 develop a program on a datagram socket for client/server to display the messages on client side, typed at the server side. udpserver.java and udpclient.java">
+      <div class="program-top"><span class="number">PROGRAM 8</span><span class="files">UDPServer.java and UDPClient.java</span></div>
+      <h2>Develop a program on a datagram socket for client/server to display the messages on client side, typed at the server side.</h2>
+      <p class="note">Code transcribed from the uploaded PDF.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">UDPServer.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.net.*;
+import java.util.Scanner;
+public class UDPServer {
+  public static void main(String[] args) throws Exception {
+     DatagramSocket serverSocket = new DatagramSocket(9876);
+     Scanner sc = new Scanner(System.in);
+     System.out.println(&quot;Server is running...&quot;);
+
+     while (true) {
+       System.out.print(&quot;Enter message to send to client: &quot;);
+       String message = sc.nextLine();
+       byte[] sendData = message.getBytes();
+
+       // Send to client (localhost, port 9877)
+       InetAddress clientAddress = InetAddress.getByName(&quot;localhost&quot;);
+       DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length,
+                                                       clientAddress, 9877);
+       serverSocket.send(sendPacket);
+
+       if (message.equalsIgnoreCase(&quot;exit&quot;)) {
+          System.out.println(&quot;Server exiting...&quot;);
+          break;
+       }
+     }
+     serverSocket.close();
+     sc.close();
+  }
+}</code></pre>
+        </div><div class="code-card">
+          <div class="code-head"><span class="filename">UDPClient.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.net.*;
+
+public class UDPClient {
+  public static void main(String[] args) throws Exception {
+     DatagramSocket clientSocket = new DatagramSocket(9877);
+     byte[] receiveData = new byte[1024];
+     System.out.println(&quot;Client is running. Waiting for messages...&quot;);
+
+     while (true) {
+       DatagramPacket receivePacket = new DatagramPacket(receiveData, receiveData.length);
+       clientSocket.receive(receivePacket);
+
+       String message = new String(receivePacket.getData(), 0, receivePacket.getLength());
+       System.out.println(&quot;Message from server: &quot; + message);
+
+       if (message.equalsIgnoreCase(&quot;exit&quot;)) {
+          System.out.println(&quot;Client exiting...&quot;);
+          break;
+       }
+     }
+     clientSocket.close();
+  }
+}</code></pre>
+        </div>
+    </section><section class="program" id="p9" data-search="program 9 develop a program for a simple rsa algorithm to encrypt and decrypt the data. simplersa.java">
+      <div class="program-top"><span class="number">PROGRAM 9</span><span class="files">SimpleRSA.java</span></div>
+      <h2>Develop a program for a simple RSA algorithm to encrypt and decrypt the data.</h2>
+      <p class="note">Code transcribed from the uploaded PDF.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">SimpleRSA.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.math.BigInteger;
+import java.util.Scanner;
+
+public class SimpleRSA {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+
+    // Step 1: Select two prime numbers
+    int p = 17;
+    int q = 11;
+
+    // Step 2: Compute n = p * q
+    int n = p * q;
+
+    // Step 3: Compute phi = (p-1)*(q-1)
+    int phi = (p - 1) * (q - 1);
+
+    // Step 4: Choose e such that 1 &lt; e &lt; phi and gcd(e, phi) = 1
+    int e = 7; // public key exponent
+
+    // Step 5: Compute d, the modular inverse of e mod phi
+    int d = 23; // private key exponent (for small primes, precomputed)
+
+    System.out.println(&quot;Public Key (e, n): (&quot; + e + &quot;, &quot; + n + &quot;)&quot;);
+    System.out.println(&quot;Private Key (d, n): (&quot; + d + &quot;, &quot; + n + &quot;)&quot;);
+
+    // Step 6: Get message from user
+    System.out.print(&quot;Enter message (number) to encrypt: &quot;);
+    int msg = sc.nextInt();
+
+    // Encryption: c = (msg^e) % n
+    int cipher = modExp(msg, e, n);
+    System.out.println(&quot;Encrypted message: &quot; + cipher);
+
+    // Decryption: m = (cipher^d) % n
+    int decrypted = modExp(cipher, d, n);
+    System.out.println(&quot;Decrypted message: &quot; + decrypted);
+
+    sc.close();
+  }
+
+  // Function to compute (base^exp) % mod using BigInteger
+  public static int modExp(int base, int exp, int mod) {
+     BigInteger bBase = BigInteger.valueOf(base);
+     BigInteger bExp = BigInteger.valueOf(exp);
+     BigInteger bMod = BigInteger.valueOf(mod);
+
+     return bBase.modPow(bExp, bMod).intValue();
+  }
+}</code></pre>
+        </div>
+    </section><section class="program" id="p10" data-search="program 10 develop a program for congestion control using a leaky bucket algorithm. leakybucket.java">
+      <div class="program-top"><span class="number">PROGRAM 10</span><span class="files">LeakyBucket.java</span></div>
+      <h2>Develop a program for congestion control using a leaky bucket algorithm.</h2>
+      <p class="note">The PDF includes a sample input but no readable sample output table on the following page.</p>
+      <div class="code-card">
+          <div class="code-head"><span class="filename">LeakyBucket.java</span><button class="copy" type="button">Copy code</button></div>
+          <pre><code>import java.util.Scanner;
+
+public class LeakyBucket {
+  public static void main(String[] args) {
+     Scanner sc = new Scanner(System.in);
+
+     int bucketSize, outputRate, n;
+
+     System.out.print(&quot;Enter bucket size (in packets): &quot;);
+     bucketSize = sc.nextInt();
+
+     System.out.print(&quot;Enter output rate (packets/sec): &quot;);
+     outputRate = sc.nextInt();
+
+     System.out.print(&quot;Enter number of input packets: &quot;);
+     n = sc.nextInt();
+
+     int[] packets = new int[n];
+     System.out.println(&quot;Enter incoming packets at each second:&quot;);
+     for (int i = 0; i &lt; n; i++) {
+        packets[i] = sc.nextInt();
+     }
+
+     int filled = 0; // current number of packets in bucket
+
+     System.out.println(&quot;\nTime\tIncoming\tBucket\tSent\tDropped&quot;);
+     for (int i = 0; i &lt; n; i++) {
+        int incoming = packets[i];
+        System.out.print((i + 1) + &quot;\t&quot; + incoming + &quot;\t\t&quot;);
+
+        if (incoming + filled &gt; bucketSize) {
+           int dropped = (incoming + filled) - bucketSize;
+           filled = bucketSize;
+           System.out.print(filled + &quot;\t&quot; + outputRate + &quot;\t&quot; + dropped + &quot;\n&quot;);
+        } else {
+           filled += incoming;
+           System.out.print(filled + &quot;\t&quot; + outputRate + &quot;\t0\n&quot;);
+        }
+
+        filled -= outputRate; // packets leaving bucket
+        if (filled &lt; 0) filled = 0;
+     }
+     sc.close();
+  }
+}</code></pre>
+        </div>
+    </section>
+</main>
+<footer>Prepared from the uploaded lab PDF. The original numbering is retained where present. Two different scripts are both labeled Program 1 in the source. Program 3 does not appear in the uploaded PDF. Items identified as source irregularities have not been silently corrected.</footer>
+<script>
+const search = document.getElementById('search');
+const programs = [...document.querySelectorAll('.program')];
+const empty = document.getElementById('empty');
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  let count = 0;
+  for (const p of programs) {
+    const match = !q || (p.innerText + ' ' + p.dataset.search).toLowerCase().includes(q);
+    p.hidden = !match;
+    if (match) count++;
+  }
+  empty.style.display = count ? 'none' : 'block';
+});
+document.querySelectorAll('.copy').forEach(button => {
+  button.addEventListener('click', async () => {
+    const text = button.closest('.code-card').querySelector('code').innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied!';
+      setTimeout(() => button.textContent = 'Copy code', 1300);
+    } catch (e) {
+      button.textContent = 'Select code manually';
+    }
+  });
+});
+</script>
+</body>
+</html>
