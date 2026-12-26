@@ -1,12 +1,11 @@
-# Program 2 - Transmission of ping messages / trace route over a six-node network
-
+# Create simulator
 set ns [new Simulator]
 
-# Use colors to differentiate the traffic
+# Set colors
 $ns color 1 Blue
 $ns color 2 Red
 
-# Open trace and NAM trace file
+# Open trace files
 set ntrace [open lab11.tr w]
 $ns trace-all $ntrace
 set namfile [open lab11.nam w]
@@ -18,13 +17,9 @@ proc Finish {} {
     $ns flush-trace
     close $ntrace
     close $namfile
-
-    # Execute the NAM animation file
     exec nam lab11.nam &
-
-    # Find the number of ping packets dropped
-    set drops [exec sh -c {grep "^d" lab11.tr | cut -d " " -f 5 | grep -c "ping" || true}]
-    puts "The number of ping packets dropped are $drops"
+    puts "The number of ping packets dropped are "
+    exec grep "^d" lab11.tr | cut -d " " -f 5 | grep -c "ping" &
     exit 0
 }
 
@@ -33,19 +28,18 @@ for {set i 0} {$i < 6} {incr i} {
     set n($i) [$ns node]
 }
 
-# Connect the nodes
+# Connect six nodes
 for {set j 0} {$j < 5} {incr j} {
-    set nextNode [expr {$j + 1}]
-    $ns duplex-link $n($j) $n($nextNode) 0.1Mb 10ms DropTail
+    $ns duplex-link $n($j) $n([expr ($j+1)]) 0.1Mb 10ms DropTail
 }
 
-# Define the recv function for the class Agent/Ping
+# Define ping receive function
 Agent/Ping instproc recv {from rtt} {
     $self instvar node_
     puts "node [$node_ id] received ping answer from $from with round trip time $rtt ms"
 }
 
-# Create two ping agents and attach them to n(0) and n(5)
+# Create ping agents
 set p0 [new Agent/Ping]
 $p0 set class_ 1
 $ns attach-agent $n(0) $p0
@@ -55,11 +49,11 @@ $p1 set class_ 1
 $ns attach-agent $n(5) $p1
 $ns connect $p0 $p1
 
-# Set queue size and monitor the queue
+# Set queue size
 $ns queue-limit $n(2) $n(3) 2
 $ns duplex-link-op $n(2) $n(3) queuePos 0.5
 
-# Generate CBR traffic between n(2) and n(4) using TCP
+# Create TCP agents
 set tcp0 [new Agent/TCP]
 $tcp0 set class_ 2
 $ns attach-agent $n(2) $tcp0
@@ -68,7 +62,7 @@ set sink0 [new Agent/TCPSink]
 $ns attach-agent $n(4) $sink0
 $ns connect $tcp0 $sink0
 
-# Apply CBR traffic over TCP
+# Create CBR traffic
 set cbr0 [new Application/Traffic/CBR]
 $cbr0 set packetSize_ 500
 $cbr0 set rate_ 1Mb
@@ -85,5 +79,5 @@ $ns at 1.4 "$p0 send"
 $ns at 1.6 "$p1 send"
 $ns at 1.8 "Finish"
 
-# Run the simulation
+# Run simulation
 $ns run
