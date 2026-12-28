@@ -1,74 +1,89 @@
-# Program 1 - Three-node point-to-point network with duplex links (TCP)
 
-# Create Simulator
+# Create simulator
 set ns [new Simulator]
 
-# Open Trace file and NAM file
-set ntrace [open prog1.tr w]
-$ns trace-all $ntrace
-set namfile [open prog1.nam w]
+# Open trace file
+set tracefile [open out.tr w]
+$ns trace-all $tracefile
+
+# Open NAM file
+set namfile [open out.nam w]
 $ns namtrace-all $namfile
 
-# Finish Procedure
-proc Finish {} {
-    global ns ntrace namfile
-    $ns flush-trace
-    close $ntrace
-    close $namfile
-
-    # Execute the NAM animation file
-    exec nam prog1.nam &
-
-    # Show the number of packets dropped
-    set drops [exec sh -c {grep -c "^d" prog1.tr || true}]
-    puts "The number of packet drops is $drops"
-    exit 0
-}
-
-# Create 3 nodes
+# Create three nodes
 set n0 [$ns node]
 set n1 [$ns node]
 set n2 [$ns node]
 
-# Label the nodes
-$n0 label "TCP Source"
-$n2 label "Sink"
+# Function to create duplex links
+proc create_link {ns node1 node2 bandwidth} {
+    $ns duplex-link $node1 $node2 $bandwidth 10ms DropTail
+    $ns queue-limit $node1 $node2 10
+}
 
-# Set the traffic color
-$ns color 1 blue
+# Set bandwidth
+set bw "1Mb"
 
-# Create links between nodes
-# Modify the bandwidth to observe the variation in packet drop
-$ns duplex-link $n0 $n1 500Mb 10ms DropTail
-$ns duplex-link $n1 $n2 100Mb 10ms DropTail
+# Create duplex links
+create_link $ns $n0 $n1 $bw
+create_link $ns $n1 $n2 $bw
 
-# Make the link orientation
+# Set NAM link orientations
 $ns duplex-link-op $n0 $n1 orient right
 $ns duplex-link-op $n1 $n2 orient right
 
-# Set queue size
-$ns queue-limit $n0 $n1 10
-$ns queue-limit $n1 $n2 5
+# Create UDP agent and attach to n0
+set udp [new Agent/UDP]
+$ns attach-agent $n0 $udp
 
-# Set up a transport layer connection
-set tcp0 [new Agent/TCP]
-$ns attach-agent $n0 $tcp0
-set sink0 [new Agent/TCPSink]
-$ns attach-agent $n2 $sink0
-$ns connect $tcp0 $sink0
+# Create Null agent and attach to n2
+set null [new Agent/Null]
+$ns attach-agent $n2 $null
 
-# Set up application layer traffic
-set cbr0 [new Application/Traffic/CBR]
-$cbr0 set type_ CBR
-$cbr0 set packetSize_ 100
-$cbr0 set rate_ 1Mb
-$cbr0 set random_ false
-$cbr0 attach-agent $tcp0
-$tcp0 set class_ 1
+# Connect UDP source to Null sink
+$ns connect $udp $null
 
-# Schedule events
-$ns at 0.0 "$cbr0 start"
-$ns at 5.0 "Finish"
+# Create CBR traffic generator
+set cbr [new Application/Traffic/CBR]
 
-# Run the simulation
+# Set packet size
+$cbr set packetSize_ 500
+
+# Set packet interval
+$cbr set interval_ 0.005
+
+# Attach CBR traffic to UDP agent
+$cbr attach-agent $udp
+
+# Start and stop traffic
+$ns at 0.1 "$cbr start"
+$ns at 4.9 "$cbr stop"
+
+# Finish procedure
+proc finish {} {
+    global ns tracefile namfile
+
+    # Flush trace information
+    $ns flush-trace
+
+    # Close trace files
+    close $tracefile
+    close $namfile
+
+    # Count dropped packets
+    set dropCount [exec grep "^d" out.tr | wc -l]
+
+    # Display dropped packets
+    puts "Packets Dropped: $dropCount"
+
+    # Open NAM animation
+    exec nam out.nam &
+
+    exit 0
+}
+
+# Stop simulation after 5 seconds
+$ns at 5.0 "finish"
+
+# Run simulation
 $ns run
